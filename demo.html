@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Личные правила помощи с каждой покупки.">
+  <title>Меньше слов больше дела</title>
+<style>
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #172a24;
+  background: #f3f6f3;
+  font-synthesis: none;
+  --muted: #53665e;
+  --border: #dce5df;
+  --green: #175942;
+  --pale: #e8f3ec;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; }
+button, fieldset { border: 0; }
+fieldset { padding: 0; min-width: 0; }
+button { background: transparent; color: inherit; }
+.workspace, .right { display: grid; align-items: start; gap: 20px; }
+.wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.top { background: #fff; border-bottom: 1px solid var(--border); }
+.top-inner, .brand, .loyalty-info, .loyalty-actions, .summary-head { display: flex; align-items: center; gap: 12px; }
+.top-inner { min-height: 67px; justify-content: space-between; padding-block: 9px; }
+.brand { font-weight: 750; }
+.brand-icon, .tile { display: grid; place-items: center; flex-shrink: 0; border-radius: 12px; width: 43px; height: 43px; color: var(--green); background: var(--pale); }
+.brand-icon { width: 35px; height: 35px; background: var(--green); color: white; border-radius: 10px; }
+.intro { padding: 38px 0 25px; }
+.eyebrow { color: var(--green); font-size: .8rem; font-weight: 750; letter-spacing: .12em; }
+h1 { margin: 4px 0; font-size: clamp(2.4rem, 5vw, 3.9rem); font-weight: 750; letter-spacing: -.055em; line-height: 1.1; }
+h2 { font-size: 1.25rem; font-weight: 730; letter-spacing: -.025em; }
+h3 { font-weight: 700; }
+p { color: var(--muted); line-height: 1.45; }
+.intro p { margin-top: 9px; }
+.card { background: white; border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 4px 18px #172a2406; }
+.loyalty { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 17px 22px; margin-bottom: 20px; }
+.loyalty h2 { font-size: 1rem; }
+.loyalty p, .panel p, .summary p { font-size: .875rem; }
+.loyalty-actions { flex-wrap: wrap; gap: 8px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: .875rem; font-weight: 650; color: var(--green); background: white; white-space: nowrap; }
+button:not(:disabled) { cursor: pointer; }
+.button:hover:not(:disabled) { background: var(--pale); }
+.button.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.button.primary:hover { background: #104633; }
+button:disabled, fieldset:disabled { opacity: .48; }
+button:focus-visible, input:focus-visible { outline: 2px solid #227756; outline-offset: 3px; }
+.workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.workspace > .right { grid-column: 2; grid-row: 1; }
+.workspace > [aria-labelledby="rules-title"] { grid-column: 1; grid-row: 1; }
+.workspace > *, .right > * { min-width: 0; }
+.panel, .summary { padding: 22px; }
+.panel-title { margin-bottom: 14px; }
+.panel-title p { margin-top: 4px; }
+.sim-head, .summary-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.summary-head { justify-content: flex-start; }
+.summary-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.summary-header select { color: var(--green); border: 1px solid var(--border); border-radius: 8px; padding: 6px; font-size: .875rem; }
+.rule { padding: 15px 0; border-top: 1px solid var(--border); }
+.rule:last-child { padding-bottom: 0; }
+.rule-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 11px; }
+.rule-head > .tile { align-self: start; }
+.tile.small { width: 35px; height: 35px; border-radius: 9px; }
+.switch { width: 43px; height: 25px; border-radius: 30px; background: #697970; padding: 3px; }
+.switch span { display: block; width: 19px; height: 19px; border-radius: 100%; background: white; }
+.switch[aria-checked="true"] { background: var(--green); }
+.switch[aria-checked="true"] span { transform: translateX(18px); }
+.rule-controls { margin: 10px 0 0 46px; display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+.segments { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; }
+.segments button { padding: 5px 10px; border-radius: 6px; font-size: .875rem; }
+.segments button[aria-pressed="true"] { background: var(--pale); color: var(--green); font-weight: 700; }
+label { display: grid; gap: 4px; font-size: .875rem; color: var(--muted); }
+input:not([type="checkbox"]) { border: 1px solid var(--border); padding: 6px 8px; border-radius: 8px; width: 100%; min-width: 0; color: #172a24; background: white; }
+.amount div { display: flex; align-items: center; gap: 6px; }
+.amount input { max-width: 108px; }
+.trigger { width: min(100%, 191px); }
+.total { display: block; color: var(--green); font-size: 2.55rem; line-height: 1.1; font-weight: 750; margin: 12px 0; letter-spacing: -.04em; }
+.line { display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; }
+progress { display: block; width: 100%; height: 8px; overflow: hidden; border-radius: 10px; appearance: none; background: var(--pale); margin: 8px 0 5px; }
+progress::-webkit-progress-bar { background: var(--pale); }
+progress::-webkit-progress-value { background: var(--green); }
+progress::-moz-progress-bar { background: var(--green); }
+.food { background: #f3f7f3; border-radius: 10px; padding: 8px 12px; margin-top: 13px; font-size: .875rem; }
+.summary-id { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: .82rem; color: var(--muted); }
+.empty { display: grid; justify-items: center; gap: 9px; text-align: center; padding: 28px 12px; border: 1px dashed var(--border); border-radius: 12px; color: var(--green); }
+.receipts { display: grid; gap: 8px; }
+.receipt { border: 1px solid var(--border); border-radius: 11px; }
+.receipt-toggle { display: grid; width: 100%; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 9px; padding: 9px; text-align: left; }
+.receipt-name { display: grid; font-size: .875rem; }
+.receipt-name small { color: var(--muted); font-size: .8125rem; }
+.green { color: var(--green); font-size: .875rem; }
+.rotated { transform: rotate(180deg); }
+.breakdown { display: grid; gap: 7px; border-top: 1px solid var(--border); padding: 10px 12px; }
+.receipt-total { border-top: 1px solid var(--border); padding-top: 6px; }
+.amber { color: #875508; }
+.check { display: flex; align-items: center; gap: 7px; }
+.check input { accent-color: var(--green); }
+.receipt-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 12px; background: #f3f7f3; padding: 12px; border-radius: 11px; }
+.receipt-help { grid-column: 1 / -1; }
+.receipt-form input:disabled { opacity: .5; }
+.bind-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; width: 100%; }
+footer { color: var(--muted); font-size: .875rem; padding: 20px 0; }
+@media (max-width: 820px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace > .right, .workspace > [aria-labelledby="rules-title"] { grid-area: auto; }
+}
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 28px); }
+  .top-inner { min-height: 52px; }
+  .brand { font-size: .9rem; }
+  .brand-icon { width: 30px; height: 30px; }
+  .intro { padding: 22px 0 16px; }
+  h1 { font-size: clamp(2rem, 8.5vw, 2.6rem); max-width: 15ch; }
+  .workspace, .right { gap: 12px; }
+  .loyalty, .panel, .summary { padding: 14px; border-radius: 15px; }
+  .loyalty { margin-bottom: 12px; }
+  .loyalty-actions, .bind-form { width: 100%; }
+  .loyalty-actions { align-items: stretch; }
+  .loyalty-actions .button { flex: 1 1 0; min-width: 0; }
+  .loyalty-actions .primary { flex-basis: 100%; }
+  .button { min-height: 44px; white-space: normal; text-align: center; }
+  input:not([type="checkbox"]), .summary-header select { min-height: 44px; font-size: 1rem; }
+  .check { min-height: 44px; }
+  .check input { width: 18px; height: 18px; flex: 0 0 18px; }
+  .sim-head { display: grid; align-items: start; }
+  .sim-head .button, .receipt-form .button { width: 100%; }
+  .rule-head { grid-template-columns: 35px minmax(0, 1fr) auto; gap: 8px; }
+  .rule-head > div { display: contents; }
+  .rule-head h3 { grid-column: 2; grid-row: 1; }
+  .rule-head p { grid-column: 1 / -1; grid-row: 2; }
+  .rule-head .switch { grid-column: 3; grid-row: 1; position: relative; }
+  .switch::after { content: ""; position: absolute; inset: -10px -2px; }
+  .rule-controls { margin-left: 0; }
+  .segments { width: 100%; }
+  .segments button { flex: 1; min-height: 44px; }
+  .receipt-toggle { grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 58px; gap: 7px; }
+  .receipt-name, .line span { overflow-wrap: anywhere; }
+  .receipt-toggle > .green, .line > :last-child { flex-shrink: 0; white-space: nowrap; }
+  .breakdown { padding: 8px 10px 12px; }
+  .total { font-size: 2.25rem; }
+}
+@media (max-width: 400px) {
+  .bind-form > * { flex-basis: 100%; }
+  .receipt-form { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+  <div id="root"></div>
+<script>
+// Generated from src by scripts/build-offline.mjs.
+(() => {
+                       
+             
+                
+               
+                
+               
+                                                                
+  
+
+                     
+                 
+               
+                 
+                    
+                 
+                  
+                      
+                 
+              
+  
+
+const defaults        = {
+  round: true, step: 50, noBag: true, bagAmount: 10,
+  habit: true, trigger: 'Энергетики', habitAmount: 50, limit: true, cap: 1500,
+};
+
+const kopecks = (amount        ) => Math.round(Math.max(0, amount) * 100);
+const money = (amount        ) => new Intl.NumberFormat('ru-RU', {
+  style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0,
+}).format(amount / 100);
+
+function calculateReceipt(receipt         , rules       , spent        ) {
+  const step = kopecks(rules.step);
+  const trigger = rules.trigger.trim().toLocaleLowerCase('ru');
+  const quantity = trigger ? receipt.items
+    .filter(item => [item.name, item.category].some(value => value.toLocaleLowerCase('ru') === trigger))
+    .reduce((sum, item) => sum + item.quantity, 0) : 0;
+  const lines = [
+    { label: 'Округление чека', amount: rules.round && step > 0 ? (step - receipt.total % step) % step : 0 },
+    { label: 'Без пакета', amount: rules.noBag && !receipt.bag ? kopecks(rules.bagAmount) : 0 },
+    { label: rules.trigger || 'Товар-триггер', amount: rules.habit ? quantity * kopecks(rules.habitAmount) : 0 },
+  ].filter(line => line.amount > 0);
+  const planned = lines.reduce((sum, line) => sum + line.amount, 0);
+  const total = rules.limit ? Math.min(planned, Math.max(0, kopecks(rules.cap) - spent)) : planned;
+  return { lines, planned, total };
+}
+
+function calculateLedger(receipts           , rules       ) {
+  const monthly = new Map                ();
+  return [...receipts].sort((a, b) => a.date.localeCompare(b.date)).map(receipt => {
+    const month = receipt.date.slice(0, 7);
+    const spent = monthly.get(month) ?? 0;
+    const result = calculateReceipt(receipt, rules, spent);
+    monthly.set(month, spent + result.total);
+    return { receipt, ...result };
+  });
+}
+                                                                     
+
+                                                          
+
+const categories = ['Энергетики', 'Сладости', 'Сигареты'];
+const demoItems                   = [
+  { name: 'Энергетик', category: 'Энергетики', quantity: 1 },
+  { name: 'Шоколад', category: 'Сладости', quantity: 2 },
+  { name: 'Сигареты', category: 'Сигареты', quantity: 1 },
+];
+
+function itemForTrigger(trigger        )                                       {
+  const name = trigger.trim();
+  if (!name) return undefined;
+  const normalized = name.toLocaleLowerCase('ru');
+  const preset = demoItems.find(item => [item.name, item.category].some(value =>
+    value.toLocaleLowerCase('ru') === normalized,
+  ));
+  return { name, category: preset?.category ?? name, quantity: 1 };
+}
+
+const mockReceipts            = [
+  { id: '101', store: 'Пятёрочка', date: '2026-12-01', total: 67200, bag: false, items: [] },
+  { id: '102', store: 'Пятёрочка', date: '2026-12-02', total: 28500, bag: true, items: [demoItems[0]] },
+  { id: '103', store: 'Перекрёсток', date: '2026-12-02', total: 138740, bag: false, items: [demoItems[1]] },
+  { id: '104', store: 'Пятёрочка', date: '2026-12-02', total: 36400, bag: true, items: [demoItems[2]] },
+];
+
+const judgeRules        = {
+  round: false, step: 50, noBag: false, bagAmount: 10,
+  habit: true, trigger: 'Сладости', habitAmount: 50, limit: true, cap: 140,
+};
+
+const judgeReceipts            = [
+  { id: 'judge-previous', store: 'Пятёрочка', date: '2026-12-01', total: 64900, bag: false, items: [demoItems[1]] },
+  { id: 'judge-current', store: 'Пятёрочка', date: '2026-12-02', total: 42800, bag: false, items: [demoItems[1]] },
+];
+
+window.offlineData = { defaults, calculateLedger, money, kopecks, mockReceipts, itemForTrigger, categories, judgeRules, judgeReceipts };
+})();
+</script><script>
+(() => {
+  const { defaults, calculateLedger, money, kopecks, itemForTrigger, categories, judgeRules, judgeReceipts } = window.offlineData;
+  const root = document.querySelector('#root');
+  let card = '';
+  let rules = { ...defaults };
+  let receipts = [];
+  let showingCard = false;
+  let showingReceipt = false;
+  let open = '';
+  let month = '';
+  let nextId = 1;
+
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]);
+  const dateLabel = value => new Date(value + 'T12:00:00').toLocaleDateString('ru-RU', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  });
+  const button = (action, label, primary = false) =>
+    `<button type="button" class="button ${primary ? 'primary' : ''}" data-action="${action}">${label}</button>`;
+  const amount = (key, label) =>
+    `<label class="amount">${label}<div><input data-rule="${key}" type="number" min="0" max="100000" value="${rules[key]}"><span>₽</span></div></label>`;
+  const rule = (key, title, description, controls, icon) => `<div class="rule">
+    <div class="rule-head"><span class="tile small" aria-hidden="true">${icon}</span><div><h3>${title}</h3><p>${description}</p></div>
+    <button class="switch" type="button" role="switch" aria-label="${title}" aria-checked="${rules[key]}" data-toggle="${key}"><span></span></button></div>
+    <fieldset class="rule-controls" ${rules[key] ? '' : 'disabled'}>${controls}</fieldset></div>`;
+
+  function render(resultsOnly = false) {
+    const ledger = calculateLedger(receipts, rules);
+    const months = [...new Set(ledger.map(entry => entry.receipt.date.slice(0, 7)))].reverse();
+    const activeMonth = months.includes(month) ? month : months[0];
+    const total = ledger.filter(entry => entry.receipt.date.startsWith(activeMonth ?? '—'))
+      .reduce((sum, entry) => sum + entry.total, 0);
+    const cap = kopecks(rules.cap);
+    const ruleItem = rules.habit ? itemForTrigger(rules.trigger) : undefined;
+    if (resultsOnly) {
+      const currentResults = root.querySelector('.right');
+      const draft = currentResults.querySelector('#receipt-form');
+      const draftData = draft ? new FormData(draft) : null;
+      currentResults.outerHTML = renderResults();
+      const nextForm = root.querySelector('#receipt-form');
+      if (draftData && nextForm) {
+        for (const name of ['total', 'date']) nextForm.elements.namedItem(name).value = draftData.get(name);
+        nextForm.elements.namedItem('bag').checked = draftData.has('bag');
+        const item = nextForm.elements.namedItem('item');
+        if (item && draftData.get('item') === ruleItem?.name) {
+          item.checked = true;
+          const quantity = nextForm.elements.namedItem('quantity');
+          quantity.disabled = false;
+          quantity.required = true;
+          quantity.value = draftData.get('quantity');
+        }
+      }
+      return;
+    }
+    root.innerHTML = `
+      <header class="top"><div class="wrap top-inner"><div class="brand"><span class="brand-icon" aria-hidden="true">♡</span>Меньше слов больше дела</div>
+      </div></header>
+      <main class="wrap">
+        <div class="intro"><span class="eyebrow">ДЕМО ДЛЯ КОНКУРСА X5</span>
+        <h1>Меньше слов больше дела</h1><p>Настройте личные правила помощи из повседневных покупок.</p></div>
+        <section class="card loyalty" aria-labelledby="loyalty-title">
+          <div class="loyalty-info"><span class="tile" aria-hidden="true">▤</span><div><h2 id="loyalty-title">Карта лояльности</h2>
+          <p>${card ? 'Тестовая карта · •••• ' + escape(card) : 'Подключите тестовую карту для симуляции'}</p></div></div>
+          <div class="loyalty-actions">${button('judge', 'Демо за 30 секунд', true)}
+          ${card ? '' : button('scan', 'Имитировать сканирование') + button('manual', 'Ввести вручную')}</div>
+          ${showingCard ? `<form class="bind-form" id="card-form"><label>Последние 4 цифры тестовой карты
+          <input name="card" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" placeholder="Например, 1842"></label>
+          <button class="button primary">Привязать</button></form>` : ''}
+        </section>
+        <div class="workspace">
+          ${renderResults()}
+          <section class="card panel" aria-labelledby="rules-title">
+            <div class="panel-title"><h2 id="rules-title">Правила помощи</h2><p>Правила определяют, сколько добавить к обычной оплате покупки в пользу фонда. Если сработают несколько правил, суммы сложатся. Месячный лимит ограничит общий взнос.</p></div>
+            ${rule('round', 'Округление чека', 'Например, при шаге 50 ₽ чек на 672 ₽ округлится до 700 ₽. Взнос составит 28 ₽.', `<div class="segments" role="group" aria-label="Шаг округления">${[10,50,100].map(step => `<button type="button" data-step="${step}" aria-pressed="${rules.step === step}">${step} ₽</button>`).join('')}</div>`, '₽')}
+            ${rule('noBag', 'Без пакета', 'Например, если вы задали 10 ₽, каждый чек без пакета добавит 10 ₽ к взносу.', amount('bagAmount', 'За чек'), '♧')}
+            ${rule('habit', 'Любимый товар / привычка', 'Выберите товар или категорию. Например, при взносе 50 ₽ за сладость две шоколадки добавят 100 ₽.', `<label class="trigger">Товар или категория
+            <input data-rule="trigger" list="categories" value="${escape(rules.trigger)}"><datalist id="categories">${categories.map(item => `<option value="${escape(item)}"></option>`).join('')}</datalist></label>` + amount('habitAmount', 'За единицу'), '◎')}
+            ${rule('limit', 'Лимит в месяц', 'Например, при лимите 140 ₽ и уже внесённых 100 ₽ следующий взнос составит максимум 40 ₽.', amount('cap', 'Максимум'), '◇')}
+          </section>
+        </div>
+        <footer>Тестовая симуляция. Карты, чеки и перечисления работают только в этой вкладке.</footer>
+      </main>`;
+
+    function renderResults() {
+      return `<div class="right">
+            <section class="card summary" aria-labelledby="summary-title">
+              <div class="summary-header"><div class="summary-head"><span class="tile" aria-hidden="true">♡</span><div><h2 id="summary-title">Тихий итог</h2>
+              <p>${activeMonth || 'Демо за месяц'}</p></div></div>
+              ${months.length > 1 ? `<select id="month" aria-label="Месяц отчёта"><option value="">Последний месяц</option>${months.map(value => `<option value="${value}" ${value === month ? 'selected' : ''}>${value}</option>`).join('')}</select>` : ''}</div>
+              <span class="total" aria-live="polite">${money(total)}</span>
+              ${rules.limit ? `<div class="line"><span>Лимит на месяц</span><strong>${money(cap)}</strong></div>
+              <progress aria-label="Использовано от месячного лимита" value="${total}" max="${cap || 1}"></progress><p>Осталось в пределах лимита ${money(cap - total)}</p>` : '<p>Месячный лимит выключен</p>'}
+              <div class="food"><strong>Что может покрыть эта сумма</strong><p>${total ? `Около ${(total / 8500).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} уп. гречки или ${(total / 12000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} бут. масла. Оценка по условным средним ценам: 85 ₽ за пачку гречки и 120 ₽ за бутылку масла.` : 'Оценка появится после расчёта вклада.'}</p></div>
+              <div class="summary-id">${total ? 'Демо-перевод #Quiet-409' : 'Переводы имитируются'}</div>
+            </section>
+            <section class="card panel" aria-labelledby="sim-title">
+              <div class="panel-title sim-head"><div><h2 id="sim-title">Как это сработает</h2><p>Тестовые чеки и расчёт по вашим правилам.</p></div>
+              ${card ? button('receipt', showingReceipt ? 'Закрыть ввод' : '+ Новый чек') : ''}</div>
+              ${showingReceipt ? `<form class="receipt-form" id="receipt-form">
+              <label>Сумма чека, ₽<input name="total" type="number" required min="0.01" max="1000000" step="0.01" value="428"></label>
+              <label>Дата<input name="date" type="date" required min="2000-01-01" max="2099-12-31" value="${ledger.at(-1)?.receipt.date ?? '2026-12-02'}"></label>
+              ${ruleItem ? `<p class="receipt-help">Добавьте товар из своего правила, чтобы проверить взнос за него.</p>
+              <label class="check"><input name="item" type="checkbox" value="${escape(ruleItem.name)}"> Добавить в чек: ${escape(ruleItem.name)}</label>
+              <label>Сколько штук в чеке<input name="quantity" type="number" disabled min="1" max="100" value="1"></label>` : ''}
+              <label class="check"><input name="bag" type="checkbox"> Пакет в чеке</label><button class="button primary">Рассчитать чек</button></form>` : ''}
+              ${ledger.length ? `<div class="receipts">${ledger.map(({ receipt, lines, planned, total }) => `<article class="receipt">
+              <button type="button" class="receipt-toggle" data-open="${receipt.id}" aria-expanded="${open === receipt.id}">
+              <span class="tile small" aria-hidden="true">▤</span><span class="receipt-name"><strong>${escape(receipt.store)}</strong>
+              <small>${dateLabel(receipt.date)} · ${money(receipt.total)}</small></span><strong class="green">+${money(total)}</strong><span aria-hidden="true">⌄</span></button>
+              ${open === receipt.id ? `<div class="breakdown"><label class="check"><input data-bag="${receipt.id}" type="checkbox" ${receipt.bag ? 'checked' : ''}> В чеке есть пакет</label>
+              ${receipt.items.length ? `<p>${receipt.items.map(item => `${escape(item.name)} × ${item.quantity}`).join(', ')}</p>` : ''}
+              ${lines.length ? lines.map(line => `<div class="line"><span>${escape(line.label)}</span><span>+${money(line.amount)}</span></div>`).join('') : '<p>Правила для этого чека не сработали.</p>'}
+              ${planned > total ? `<div class="line amber"><span>Сокращение по лимиту</span><span>−${money(planned - total)}</span></div>` : ''}
+              <div class="line receipt-total"><span>К перечислению в демо</span><strong>${money(total)}</strong></div></div>` : ''}</article>`).join('')}</div>` :
+              `<div class="empty"><p>${card ? 'Добавьте тестовый чек для расчёта.' : 'Запустите демо или привяжите тестовую карту.'}</p></div>`}
+            </section>
+          </div>`;
+    }
+  }
+
+  root.addEventListener('click', event => {
+    const target = event.target.closest('button');
+    if (!target || target.disabled) return;
+    const { action, toggle, step, open: receiptId } = target.dataset;
+    if (action === 'judge') {
+      card = '1842';
+      showingCard = false;
+      showingReceipt = false;
+      rules = { ...judgeRules };
+      receipts = [...judgeReceipts];
+      open = judgeReceipts.at(-1).id;
+      month = '';
+    } else if (action === 'scan') {
+      card = '1842';
+      showingCard = false;
+    } else if (action === 'manual') showingCard = !showingCard;
+    else if (action === 'receipt') showingReceipt = !showingReceipt;
+    else if (toggle) rules[toggle] = !rules[toggle];
+    else if (step) rules.step = Number(step);
+    else if (receiptId) open = open === receiptId ? '' : receiptId;
+    else return;
+    render();
+  });
+
+  root.addEventListener('input', event => {
+    const target = event.target;
+    const key = target.dataset.rule;
+    if (key) {
+      rules[key] = target.type === 'number' ? Math.min(100000, Math.max(0, target.valueAsNumber || 0)) : target.value;
+      render(true);
+      return;
+    }
+    if (target.name !== 'item') return;
+    const quantity = target.form.elements.namedItem('quantity');
+    quantity.disabled = !target.checked;
+    quantity.required = !quantity.disabled;
+  });
+
+  root.addEventListener('change', event => {
+    const target = event.target;
+    const { rule: key, bag } = target.dataset;
+    if (key) {
+      target.value = rules[key];
+      return;
+    }
+    if (bag) receipts = receipts.map(receipt => receipt.id === bag ? { ...receipt, bag: target.checked } : receipt);
+    else if (target.id === 'month') month = target.value;
+    else return;
+    // Keep an active receipt draft when a rule or receipt elsewhere changes.
+    const draft = root.querySelector('#receipt-form');
+    render();
+    if (draft) root.querySelector('#receipt-form')?.replaceWith(draft);
+  });
+
+  root.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    if (event.target.id === 'card-form') {
+      card = String(data.get('card'));
+      showingCard = false;
+    } else if (event.target.id === 'receipt-form') {
+      const ruleItem = rules.habit ? itemForTrigger(rules.trigger) : undefined;
+      open = 'custom-' + nextId++;
+      receipts = [...receipts, {
+        id: open, store: 'Тестовый магазин', date: String(data.get('date')), total: kopecks(Number(data.get('total'))),
+        bag: data.has('bag'), items: ruleItem && data.has('item') ? [{ ...ruleItem, quantity: Number(data.get('quantity')) }] : [],
+      }];
+      showingReceipt = false;
+    }
+    render();
+  });
+
+  render();
+})();
+
+</script>
+</body>
+</html>
